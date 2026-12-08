@@ -814,7 +814,7 @@ document.write('<script src="soepen/soepen.js?v='+VERSIE+'"><\/script>');</scrip
 let LES = null;   // de les van de gekozen soep (LESSEN[state.soep])
 
 /* ============ STAAT ============ */
-const vers = () => ({ gLetters:[], gTip:false, kOpen:[], obStem:[0,0,0], obSmaak:[], obSmaakToon:false, obFase:1, obKleurKeus:null, obPotten:[], obGezocht:[], obI:0, obOnthuld:false, obPan:[], obNee:[], obMix2:null, obRij:[], obMix:null, obGeplukt:[], obGoedKeus:null, obGoedMix:null, obGoedNee:[], obGevonden:[], obGeplaatst:{}, obSel:null, obGezicht:{}, obLicht:false, obRonde:0, obGeteld:[], obTelKeus:null, obGepopt:[], obZoek:[], obMem:null, obOpen:[], obPaar:[], obBezig:false, obSterren:0, obSchud:null, obMelding:null,
+const vers = () => ({ gLetters:[], gTip:false, kOpen:[], obStem:[0,0,0], obSmaak:[], obSmaakToon:false, obKijk:null, obRuik:null, obFase:1, obKleurKeus:null, obPotten:[], obGezocht:[], obI:0, obOnthuld:false, obPan:[], obNee:[], obMix2:null, obRij:[], obMix:null, obGeplukt:[], obGoedKeus:null, obGoedMix:null, obGoedNee:[], obGevonden:[], obGeplaatst:{}, obSel:null, obGezicht:{}, obLicht:false, obRonde:0, obGeteld:[], obTelKeus:null, obGepopt:[], obZoek:[], obMem:null, obOpen:[], obPaar:[], obBezig:false, obSterren:0, obSchud:null, obMelding:null,
   woorden:new Set(), stemmen:[0,0,0,0,0], inPan:new Set(), fout:new Set(), volgorde:null, melding:null, schud:null, plons:false,
   wat:[0,0,0], kernOpen:false, kaartOpen:new Set(), geplaatst:{}, sortSel:null, sortVolgorde:null, sortMelding:null, sortSchud:null,
   paren:new Set(), sel:null, naamVolgorde:null, rasMelding:null, misser:null, q:0, gekozen:null, kijk:0, uitleg:new Set(), groot:false });
@@ -1165,7 +1165,7 @@ const stappen = () => {
     if (LES.kennis && !s.some(x=>x.id==="kennis")) { const k=s.findIndex(x=>x.id==="speur"); s.splice(k<0?0:k+1, 0, {id:"kennis", naam:"Maak kennis"}); }   // na "Wat zit erin?" 
     return s;
   }
-  const s=[{id:"ob-proef", naam:"Hoe proeft het?"}, {id:"ob-lekker", naam:"Hoe lekker?"},
+  const s=[...(ob().kijkruik ? [{id:"ob-kijkruik", naam:"Kijken en ruiken"}] : []), {id:"ob-proef", naam:"Hoe proeft het?"}, {id:"ob-lekker", naam:"Hoe lekker?"},
     {id:"ob-schaduw", naam:"Wie ben ik?"}, ...(ob().kennis && LES.kennis ? [{id:"ob-kennis", naam:"In het echt"}] : []), {id:"ob-erin", naam:"Wat zit erin?"}];
   obSpellen().forEach((sp,nr)=>s.push({id:"ob-spel", nr, naam:sp.naam}));
   s.push({id:"ob-memory", naam:"Memory"});   // vaste afsluiter voor elke soep, met de ingrediënten van de soep
@@ -1231,6 +1231,23 @@ SCHERM["ob-proef"] = () => {
   </div>
     <div class="row obrow">${toon ? verder() : (state.obSmaak.length ? `<button class="btn obgroot" id="obSmaakToon">Wat proef je in ${esc(LES.naam.toLowerCase())}?</button>` : "")}${toon && sm.uitleg ? `<div class="obfb ok">${esc(sm.uitleg)}</div>` : ""}</div>
     ${juf(toon ? "Proefde jij dat ook? Neem nog een hapje en proef het nog eens." : "Neem een hapje van je soep. Hoe proeft hij? Zoet, zuur, zout of pittig? Je mag meer smaakjes kiezen.")}</div>`;
+};
+
+/* 0. Eerst kijken en ruiken, dan pas proeven (les.js → onderbouw.kijkruik). Kijken heeft één goed antwoord, ruiken niet. */
+SCHERM["ob-kijkruik"] = () => {
+  const kr=ob().kijkruik, kijkGoed=state.obKijk===kr.kijk.goed, r=state.obRuik!=null ? kr.ruik.opties[state.obRuik] : null;
+  if (!kijkGoed) return band(kr.kijk.v) + `<div class="inner obles"><div class="obsoep">
+    <div class="obkom">${img(pad.soep("soep"),"De "+LES.naam.toLowerCase())}</div>
+    <div class="obkleuren">${kr.kijk.opties.map(([k,c])=>`<button class="obkleur ${state.obKijk===k?"mis":""} ${state.obSchud===k?"shake":""}" data-obkijk="${k}">${vlek(c)}<b>${esc(k)}</b></button>`).join("")}</div>
+  </div>
+    <div class="row obrow">${obFb()}</div>
+    ${juf(kr.start)}</div>`;
+  return band(kr.ruik.v) + `<div class="inner obles"><div class="obsoep">
+    <div class="obkom">${img(pad.soep("soep"),"De "+LES.naam.toLowerCase())}</div>
+    <div class="obsmaken">${kr.ruik.opties.map((o,i)=>`<button class="obknop obsmaak ${state.obRuik===i?"gekozen":""}" data-obruik="${i}" aria-pressed="${state.obRuik===i}"><span class="emo">${ico(o.ico)}</span><b>${esc(o.naam)}</b></button>`).join("")}</div>
+  </div>
+    <div class="row obrow">${r ? verder() : `<div class="obfb ok">${esc(kr.kijk.goedZo)}</div>`}${r ? `<div class="obfb ok">${esc(r.zeg)}</div>` : ""}</div>
+    ${juf(r ? kr.slot : "Breng je neus dicht bij de kom en ruik goed. Waar ruikt het naar? Kies er één. Er is geen fout antwoord.")}</div>`;
 };
 
 /* 2. Hoe lekker? */
@@ -1425,17 +1442,17 @@ function telKnal(sp){
   const plek=KNALPLEK.slice(0,n), max=Math.max(6,...sp.rondes);
   return band(goed && laatste ? "Goed geteld!" : sp.titel) + `<div class="inner obles"><div class="obtel">
     <div class="obtelvlak obknal ${open?"open":""}">
-      <button class="obknalpeul" id="obKnalPeul" ${open?"disabled":""} aria-label="Tik op de peul">${img(pad.soep(open||!sp.dicht ? sp.achter : sp.dicht),"")}</button>
-      ${open ? plek.map(([x,y],i)=>`<span class="obknalerwt" style="left:${x}%;top:${y}%;--d:${i*.07}s">${img(pad.soep(sp.roosje),"")}</span>`).join("") : ""}
+      <button class="obknalpeul" id="obKnalPeul" ${open?"disabled":""} aria-label="${esc(sp.tik||"Tik op de peul!")}">${img(pad.soep(open||!sp.dicht ? sp.achter : sp.dicht),"")}</button>
+      ${open ? plek.map(([x,y],i)=>`<span class="obknalerwt" style="left:${x}%;top:${y}%;--d:${i*.07}s${sp.knalBreed?`;width:${sp.knalBreed}`:""}">${img(pad.soep(sp.roosje),"")}</span>`).join("") : ""}
     </div>
     <div class="obtelzij">
       <span class="obdots">${sp.rondes.map((_,i)=>`<i class="${i<=r?"on":""}"></i>`).join("")}</span>
       ${open ? `<p class="obtelvraag">Hoeveel ${wat}<br>zijn het?</p><div class="obtelgetallen">${Array.from({length:max},(_,g)=>g+1).map(g=>
         `<button class="obtelgetal ${state.obTelKeus===g?(g===n?"goed":"mis"):""} ${state.obSchud===g?"shake":""}" data-obtelgetal="${g}" ${goed?"disabled":""}>${g}</button>`).join("")}</div>`
-        : `<p class="obtelvraag">Tik op de peul!</p>`}
+        : `<p class="obtelvraag">${esc(sp.tik||"Tik op de peul!")}</p>`}
     </div>
   </div>
-    <div class="row obrow">${goed ? (laatste ? verder() : `<button class="btn obgroot" id="obTelVolgende">Nog een peul!</button>`) : ""}${obFb()}</div>
+    <div class="row obrow">${goed ? (laatste ? verder() : `<button class="btn obgroot" id="obTelVolgende">${esc(sp.nogeen||"Nog een peul!")}</button>`) : ""}${obFb()}</div>
     ${juf(goed && laatste ? sp.slot : sp.start)}</div>`;
 }
 SPEL.tel = sp => { if (sp.knal) return telKnal(sp);
@@ -1750,6 +1767,10 @@ document.addEventListener("click",e=>{
   if(t.id==="obGroeiVolgende"){ state.obRonde++; state.obTelKeus=null; state.obMelding=null; speel("pop"); render(); return; }
   if(t.id==="obKnalPeul"){ const sp=ob().spellen.find(x=>x.knal)||{}; speel("pop"); state.obGeteld=[...Array(sp.rondes[state.obRonde]).keys()]; state.obMelding=null; render(); return; }
   if(t.id==="obTelVolgende"){ state.obRonde++; state.obGeteld=[]; state.obTelKeus=null; state.obMelding=null; render(); return; }
+  if(d.obkijk){ const kr=ob().kijkruik; state.obKijk=d.obkijk;
+    if(d.obkijk===kr.kijk.goed){ speel("goed"); state.obMelding=null; } else { state.obSchud=d.obkijk; state.obMelding={ok:false,t:kr.kijk.mis}; }
+    render(); state.obSchud=null; return; }
+  if(d.obruik!==undefined){ state.obRuik=+d.obruik; speel("goed"); render(); return; }
   if(d.obsmaak){ const k=d.obsmaak; state.obSmaak = state.obSmaak.includes(k) ? state.obSmaak.filter(x=>x!==k) : [...state.obSmaak,k]; render(); return; }
   if(t.id==="obSmaakToon"){ state.obSmaakToon=true; render(); return; }
   if(d.obgoed){ const o=spelNu().opties.find(x=>x.lijf===d.obgoed); state.obGoedKeus=d.obgoed;

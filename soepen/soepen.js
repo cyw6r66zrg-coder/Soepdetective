@@ -14,14 +14,15 @@ const SOEPEN = [
   { id:"bloemkool", naam:"Bloemkoolsoep",   klaar:true, kleur:"#E9E2F3", accent:"#6C4FA0", accentDonker:"#4A3570" },
   { id:"mais",      naam:"Maïssoep",        klaar:true, kleur:"#FFEBA0", accent:"#B07D00", accentDonker:"#7A5600" },
   { id:"courgette", naam:"Courgettesoep",   klaar:true, kleur:"#E3EBC8", accent:"#6B7F1F", accentDonker:"#4A5915" },
-  { id:"pompoen",   naam:"Pompoensoep",     klaar:true,  kleur:"#FFD39A", accent:"#BE4F1C", accentDonker:"#843410" }
+  { id:"pompoen",   naam:"Pompoensoep",     klaar:true,  kleur:"#FFD39A", accent:"#BE4F1C", accentDonker:"#843410" },
+  { id:"zoeteaardappel", naam:"Zoete-aardappelsoep", klaar:true, kleur:"#F8D9CC", accent:"#B0445A", accentDonker:"#7A2B3C" }
 ];
 
 const INGREDIENTEN = {
   wortel:"Wortel", ui:"Ui", bleekselderij:"Bleekselderij", zoeteaardappel:"Zoete aardappel", knoflook:"Knoflook", zout:"Zout", water:"Water",
   banaan:"Banaan", broccoli:"Broccoli", aardbei:"Aardbei", gember:"Gember", aardappel:"Aardappel",
   tomaat:"Tomaat", basilicum:"Basilicum", paprika:"Paprika", pompoen:"Pompoen", mais:"Maïs", bloemkool:"Bloemkool",
-  tijm:"Tijm", tomatenpuree:"Tomatenpuree", spinazie:"Spinazie", kerrie:"Kerrie", courgette:"Courgette", koolrabi:"Koolrabi", erwt:"Spliterwten", knolselderij:"Knolselderij"
+  tijm:"Tijm", tomatenpuree:"Tomatenpuree", spinazie:"Spinazie", kerrie:"Kerrie", courgette:"Courgette", koolrabi:"Koolrabi", erwt:"Spliterwten", knolselderij:"Knolselderij", kaneel:"Kaneel", paprikapoeder:"Paprikapoeder"
 };
 
 const LESSEN = {};   // elke soepen/<id>/les.js vult hier LESSEN.<id> = { … }
